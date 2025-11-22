@@ -15,11 +15,16 @@ URL репозитория: `https://webpractik.gitlab.yandexcloud.net/webpracti
 4. Заполните форму:
    - **Token name**: `rgs-smoke-tests-push`
    - **Expiration date**: выберите срок (например, через 1 год)
-   - **Select scopes**: отметьте:
-     - ✅ `write_repository`
+   - **Select scopes**: отметьте **ОБЯЗАТЕЛЬНО**:
+     - ✅ `write_repository` (это критически важно для push!)
      - ✅ `read_repository`
 5. Нажмите **Create personal access token**
 6. **⚠️ ВАЖНО**: Скопируйте токен сразу - он больше не будет показан!
+
+**⚠️ Если получаете ошибку 403 "You are not allowed to upload code":**
+- Убедитесь, что токен создан с правом `write_repository`
+- Проверьте права доступа к репозиторию в GitLab (Settings → Members)
+- Возможно, нужно создать новый токен с правильными правами
 
 ### Шаг 2: Выполнить push
 
