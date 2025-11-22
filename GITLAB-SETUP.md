@@ -2,41 +2,53 @@
 
 ## Шаги для публикации проекта на GitLab
 
-### 1. Создание репозитория на GitLab
+### 1. Репозиторий уже создан ✅
 
-1. Войдите в ваш GitLab аккаунт
-2. Создайте новый проект:
-   - Нажмите "New project" или "Создать проект"
-   - Выберите "Create blank project" или "Создать пустой проект"
-   - Укажите название проекта (например: `rgs-smoke-tests`)
-   - Выберите видимость (Private/Internal/Public)
-   - Нажмите "Create project"
+Репозиторий: https://webpractik.gitlab.yandexcloud.net/webpractik/qa-department/projects/rgs-site
 
-### 2. Добавление удаленного репозитория
+Удаленный репозиторий уже настроен в локальном проекте.
 
-После создания репозитория на GitLab, скопируйте URL вашего репозитория (HTTPS или SSH).
+### 2. Создание токена доступа (Personal Access Token)
 
-#### Для HTTPS:
+Для аутентификации в GitLab на Yandex Cloud нужен токен доступа:
+
+1. Войдите в GitLab: https://webpractik.gitlab.yandexcloud.net
+2. Перейдите в **User Settings > Access Tokens** (или **Preferences > Access Tokens**)
+3. Создайте новый токен:
+   - **Token name**: `rgs-smoke-tests-push`
+   - **Expiration date**: установите срок действия (например, через 1 год)
+   - **Select scopes**: отметьте `write_repository` и `read_repository`
+4. Нажмите **Create personal access token**
+5. **Важно!** Скопируйте токен сразу - он больше не будет показан
+
+### 3. Добавление удаленного репозитория
+
+Удаленный репозиторий уже настроен:
 ```bash
-git remote add origin https://gitlab.com/ваш-username/rgs-smoke-tests.git
+git remote -v
 ```
 
-#### Для SSH (если настроен):
+Если нужно настроить заново:
 ```bash
-git remote add origin git@gitlab.com:ваш-username/rgs-smoke-tests.git
+git remote add origin https://webpractik.gitlab.yandexcloud.net/webpractik/qa-department/projects/rgs-site.git
 ```
 
-### 3. Отправка кода на GitLab
+### 4. Отправка кода на GitLab
 
 ```bash
-# Переименуем ветку в main (если нужно)
-git branch -M main
-
 # Отправляем код на GitLab
+# При запросе Username: введите ваш GitLab username
+# При запросе Password: введите токен доступа (НЕ пароль!)
+
 git push -u origin main
 ```
 
-### 4. Настройка CI/CD в GitLab
+**Альтернатива**: Можно использовать токен в URL (менее безопасно):
+```bash
+git push https://oauth2:ВАШ_ТОКЕН@webpractik.gitlab.yandexcloud.net/webpractik/qa-department/projects/rgs-site.git main
+```
+
+### 5. Настройка CI/CD в GitLab
 
 Проект уже содержит файл `.gitlab-ci.yml` с настройками CI/CD.
 
@@ -50,14 +62,14 @@ git push -u origin main
 - ✅ Генерирует Allure отчеты
 - ✅ Сохраняет артефакты тестов на 30 дней
 
-### 5. Просмотр результатов
+### 6. Просмотр результатов
 
 После запуска pipeline:
 - Перейдите в **CI/CD > Pipelines** для просмотра статуса
 - Перейдите в **CI/CD > Jobs** для просмотра логов
 - Загрузите артефакты для просмотра Allure отчетов
 
-### 6. Настройка расписания (опционально)
+### 7. Настройка расписания (опционально)
 
 Для автоматического запуска тестов по расписанию:
 1. Перейдите в **CI/CD > Schedules**
