@@ -83,5 +83,72 @@ export class FeedbackPage extends BasePage {
       await this.page.waitForTimeout(500);
     }
   }
+
+  /**
+   * Получить локатор выпадающего списка темы обращения
+   */
+  getTopicMultiselect(): Locator {
+    return this.page.locator('.multiselect').first();
+  }
+
+  /**
+   * Открыть выпадающий список темы обращения
+   */
+  async openTopicDropdown(): Promise<void> {
+    const multiselect = this.getTopicMultiselect();
+    await multiselect.waitFor({ state: 'visible', timeout: 10000 });
+    await multiselect.click();
+    // Ждем появления опций в списке (явное ожидание вместо waitForTimeout)
+    await this.page.waitForSelector('span', { state: 'visible', timeout: 3000 }).catch(() => {});
+  }
+
+  /**
+   * Выбрать пункт из выпадающего списка темы обращения
+   * @param optionText - текст пункта для выбора
+   * @param useNth - использовать nth() вместо first() (для случаев, когда несколько элементов)
+   */
+  async selectTopicOption(optionText: string, useNth?: number): Promise<void> {
+    const optionLocator = useNth !== undefined
+      ? this.page.locator('span').filter({ hasText: optionText }).nth(useNth)
+      : this.page.locator('span').filter({ hasText: optionText }).first();
+    
+    await optionLocator.waitFor({ state: 'visible', timeout: 5000 });
+    await optionLocator.click();
+    // Ждем, пока список закроется после выбора (явное ожидание)
+    const multiselect = this.getTopicMultiselect();
+    await multiselect.waitFor({ state: 'visible', timeout: 2000 }).catch(() => {});
+  }
+
+  /**
+   * Получить список доступных пунктов в выпадающем списке темы обращения
+   * @param expectedOptions - массив ожидаемых пунктов
+   * @returns массив найденных пунктов
+   */
+  async getAvailableTopicOptions(expectedOptions: string[]): Promise<string[]> {
+    await this.openTopicDropdown();
+    
+    const availableOptions: string[] = [];
+    for (const expectedOption of expectedOptions) {
+      const optionLocator = this.page.locator('span').filter({ hasText: expectedOption }).first();
+      const isVisible = await optionLocator.isVisible({ timeout: 2000 }).catch(() => false);
+      
+      if (isVisible) {
+        availableOptions.push(expectedOption);
+      }
+    }
+    
+    return availableOptions;
+  }
+
+  /**
+   * Выбрать все пункты из выпадающего списка темы обращения
+   * @param options - массив объектов с текстом пункта и опциональным nth
+   */
+  async selectAllTopicOptions(options: Array<{ text: string; nth?: number }>): Promise<void> {
+    for (const option of options) {
+      await this.openTopicDropdown();
+      await this.selectTopicOption(option.text, option.nth);
+    }
+  }
 }
 

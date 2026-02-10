@@ -11,7 +11,6 @@ const { chromium } = require('@playwright/test');
 const fs = require('fs');
 
 async function checkLocators() {
-  console.log('🔍 Проверка актуальности локаторов...\n');
   
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage();
@@ -40,8 +39,6 @@ async function checkLocators() {
   ];
   
   for (const pageInfo of pagesToCheck) {
-    console.log(`📄 Проверка: ${pageInfo.name}`);
-    console.log(`   URL: ${pageInfo.url}\n`);
     
     try {
       await page.goto(pageInfo.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -60,7 +57,6 @@ async function checkLocators() {
             status: found ? '✅' : '❌'
           };
           
-          console.log(`   ${found ? '✅' : '❌'} ${name}: ${locator} (найдено: ${elements.length})`);
         } catch (e) {
           pageResults[name] = {
             locator,
@@ -68,12 +64,10 @@ async function checkLocators() {
             error: e.message,
             status: '❌'
           };
-          console.log(`   ❌ ${name}: ОШИБКА - ${e.message}`);
         }
       }
       
       results.pages[pageInfo.name] = pageResults;
-      console.log('');
       
     } catch (error) {
       console.error(`   ❌ Ошибка загрузки страницы: ${error.message}\n`);
@@ -89,7 +83,6 @@ async function checkLocators() {
     JSON.stringify(results, null, 2)
   );
   
-  console.log('✅ Проверка завершена! Результаты сохранены в scripts/locators-health.json\n');
   
   // Подводим итоги
   let totalChecks = 0;
@@ -106,16 +99,10 @@ async function checkLocators() {
     }
   }
   
-  console.log('📊 ИТОГО:');
-  console.log(`   Проверено локаторов: ${totalChecks}`);
-  console.log(`   ✅ Работают: ${totalChecks - failedChecks}`);
-  console.log(`   ❌ Не найдены: ${failedChecks}`);
   
   if (failedChecks > 0) {
-    console.log('\n⚠️  ВНИМАНИЕ: Некоторые локаторы устарели! Обновите Page Objects.');
     process.exit(1);
   } else {
-    console.log('\n✅ Все локаторы актуальны!');
   }
 }
 

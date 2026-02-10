@@ -8,8 +8,6 @@ async function analyzePage(url, pageName) {
   const browser = await chromium.launch({ headless: false });
   const page = await browser.newPage();
   
-  console.log(`\n📊 Анализ страницы: ${pageName}`);
-  console.log(`🔗 URL: ${url}\n`);
   
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -81,9 +79,6 @@ async function analyzePage(url, pageName) {
     }
     
     // Выводим результат
-    console.log('✅ Структура страницы:');
-    console.log(JSON.stringify(structure, null, 2));
-    console.log('\n' + '='.repeat(80) + '\n');
     
     return structure;
     
@@ -96,7 +91,6 @@ async function analyzePage(url, pageName) {
 }
 
 async function main() {
-  console.log('🚀 Начинаем анализ структуры сайта РГС...\n');
   
   const pages = [
     { url: 'https://www.rgs.ru/', name: 'Главная страница' },
@@ -121,7 +115,6 @@ async function main() {
     JSON.stringify(results, null, 2)
   );
   
-  console.log('✅ Анализ завершен! Результаты сохранены в scripts/page-structures.json');
 }
 
 main().catch(console.error);

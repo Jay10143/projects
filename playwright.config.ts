@@ -1,5 +1,21 @@
 import { defineConfig, devices } from '@playwright/test';
 
+/**
+ * Конфигурация для запуска тестов на разных окружениях
+ * 
+ * Переменные окружения:
+ * - BASE_URL: URL окружения (по умолчанию: https://www.rgs.ru)
+ * 
+ * Примеры запуска:
+ * - npm test (запуск на prod)
+ * - npm run test:prod (запуск на prod)
+ * - npm run test:test (запуск на test стенде)
+ */
+
+// Определяем базовый URL из переменной окружения или используем prod по умолчанию
+const baseURL = process.env.BASE_URL || 'https://www.rgs.ru';
+
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true, // ✅ Включаем полный параллелизм
@@ -8,11 +24,21 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 4, // ✅ 4 воркера локально, 2 в CI
   timeout: 60000,
   reporter: [
-    // HTML reporter убран - используем только Allure
-    ['allure-playwright', { outputFolder: 'allure-results' }]
+    ['html', { outputFolder: 'playwright-report', open: 'never' }], // Быстрый просмотр результатов
+    ['allure-playwright', {
+      resultsDir: 'allure-results',
+      detail: true, // Автоматическое создание шагов для Playwright API
+      suiteTitle: true, // Группировка тестов по файлам
+      environmentInfo: {
+        'Node.js Version': process.version,
+        'Base URL': baseURL,
+        'Browser': 'Chrome, Safari',
+        'Test Environment': process.env.BASE_URL || 'Production'
+      }
+    }]
   ],
   use: {
-    baseURL: 'https://www.rgs.ru',
+    baseURL: baseURL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -42,4 +68,3 @@ export default defineConfig({
     },
   ],
 });
-

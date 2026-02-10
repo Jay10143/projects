@@ -9,6 +9,11 @@ export class BasePage {
   
   // Кэш для найденных локаторов (чтобы не искать повторно)
   private locatorCache = new Map<string, Locator>();
+  
+  // Логгер для отладки
+  protected log(_message: string, _level: 'info' | 'warn' | 'error' = 'info'): void {
+    // Logging disabled
+  }
 
   constructor(page: Page) {
     this.page = page;
@@ -142,53 +147,20 @@ export class BasePage {
       await this.page.waitForSelector('body', { state: 'attached', timeout: waitTimeout });
       // Ждем минимальное время для рендеринга контента
       await this.page.waitForLoadState('domcontentloaded', { timeout: waitTimeout });
-    } catch (e) {
+    } catch (error) {
       // Если даже body не загрузился - это критическая проблема
-      // Предупреждение скрыто
+      this.log(`Критическая ошибка загрузки страницы: ${error instanceof Error ? error.message : 'Unknown error'}`, 'error');
+      throw error;
     }
   }
 
   async scrollToBottom(): Promise<void> {
-    // Определяем timeout в зависимости от браузера (webkit медленнее)
-    const browserName = this.page.context().browser()?.browserType().name() || 'chromium';
-    const scrollTimeout = browserName === 'webkit' ? 30000 : 15000; // 30 секунд для webkit, 15 для остальных
-    
-    await Promise.race([
-      this.page.evaluate(async () => {
-        await new Promise((resolve) => {
-          let totalHeight = 0;
-          const distance = 100;
-          const maxIterations = 1000; // Защита от бесконечного цикла
-          let iterations = 0;
-          
-          const timer = setInterval(() => {
-            iterations++;
-            const scrollHeight = document.body.scrollHeight;
-            const currentScrollY = window.scrollY;
-            const windowHeight = window.innerHeight;
-            
-            window.scrollBy(0, distance);
-            totalHeight += distance;
-
-            // Проверяем, достигли ли мы конца страницы
-            if (totalHeight >= scrollHeight || 
-                currentScrollY + windowHeight >= scrollHeight - 10 || // -10 для погрешности
-                iterations >= maxIterations) {
-              clearInterval(timer);
-              resolve(undefined);
-            }
-          }, 50);
-        });
-      }),
-      new Promise((_, reject) => 
-        setTimeout(() => reject(new Error(`Scroll timeout after ${scrollTimeout}ms`)), scrollTimeout)
-      )
-    ]).catch((error) => {
-      // Если скроллинг не завершился вовремя, просто прокручиваем до конца принудительно
-      return this.page.evaluate(() => {
+    await this.page.evaluate(() => {
+      if (document.body) {
         window.scrollTo(0, document.body.scrollHeight);
-      });
+      }
     });
+    await this.page.waitForTimeout(1000);
   }
 
   async scrollToTop(): Promise<void> {
@@ -207,8 +179,8 @@ export class BasePage {
       await body.waitFor({ state: 'attached', timeout: 3000 });
       // Даем минимальное время на рендеринг (уменьшено с 2000 до 500)
       await this.page.waitForTimeout(500);
-    } catch (e) {
-      // Предупреждение скрыто
+    } catch (error) {
+      this.log(`Body не прикрепился вовремя: ${error instanceof Error ? error.message : 'Unknown error'}`, 'warn');
     }
     
     // Проверка структуры страницы
@@ -223,14 +195,14 @@ export class BasePage {
     
     // Header и Footer необязательны, но если есть - должны быть видимыми (мягкая проверка)
     if (hasHeader) {
-      await expect(header, 'Header должен быть видимым').toBeVisible({ timeout: 3000 }).catch(() => {
-        // Предупреждение скрыто
+      await expect(header, 'Header должен быть видимым').toBeVisible({ timeout: 3000 }).catch((error) => {
+        this.log(`Header не виден: ${error instanceof Error ? error.message : 'Unknown error'}`, 'warn');
       });
     }
     
     if (hasFooter) {
-      await expect(footer, 'Footer должен быть видимым').toBeVisible({ timeout: 3000 }).catch(() => {
-        // Предупреждение скрыто
+      await expect(footer, 'Footer должен быть видимым').toBeVisible({ timeout: 3000 }).catch((error) => {
+        this.log(`Footer не виден: ${error instanceof Error ? error.message : 'Unknown error'}`, 'warn');
       });
     }
     
@@ -242,7 +214,7 @@ export class BasePage {
       }
       if (!bodyText.toLowerCase().includes(expectedContent.toLowerCase())) {
         // Не бросаем ошибку, только предупреждение
-        // Предупреждение скрыто
+        this.log(`Ожидаемый контент "${expectedContent}" не найден на странице`, 'warn');
       }
     }
   }
@@ -326,8 +298,8 @@ export class BasePage {
       return;
     }
     
-    await expect(h2Locator!.first(), 'H2 подзаголовки должны быть видимыми').toBeVisible({ timeout: 3000 }).catch(() => {
-      // Предупреждение скрыто
+    await expect(h2Locator!.first(), 'H2 подзаголовки должны быть видимыми').toBeVisible({ timeout: 3000 }).catch((error) => {
+      this.log(`H2 подзаголовки не видны: ${error instanceof Error ? error.message : 'Unknown error'}`, 'warn');
     });
   }
   
@@ -358,6 +330,126 @@ export class BasePage {
    */
   clearLocatorCache(): void {
     this.locatorCache.clear();
+  }
+
+  /**
+   * Проверка и клик по первой ссылке на странице (с навигацией назад)
+   * Устраняет дублирование кода из тестов
+   */
+  async checkFirstLinkNavigation(): Promise<void> {
+    const links = this.page.locator('a[href^="/"], a[href^="http"]').filter({ hasNotText: '#' });
+    const firstLink = links.first();
+    
+    if (await firstLink.count() > 0) {
+      const href = await firstLink.getAttribute('href');
+      if (href && !href.startsWith('#')) {
+        try {
+          await firstLink.click();
+          await this.page.waitForLoadState('domcontentloaded', { timeout: 8000 });
+          
+          // Проверяем что произошла навигация
+          const currentUrl = this.page.url();
+          this.log(`Навигация на: ${currentUrl}`, 'info');
+          
+          await this.page.goBack();
+          await this.page.waitForLoadState('domcontentloaded', { timeout: 8000 });
+        } catch (error) {
+          this.log(`Ошибка при проверке навигации: ${error instanceof Error ? error.message : 'Unknown error'}`, 'warn');
+        }
+      }
+    } else {
+      this.log('Ссылки для навигации не найдены', 'warn');
+    }
+  }
+
+  /**
+   * Проверка и клик по первой кнопке на странице (с навигацией назад)
+   * Устраняет дублирование кода из тестов
+   */
+  async checkFirstButtonNavigation(): Promise<void> {
+    const buttons = this.page.locator('button, a[role="button"], [class*="button"]').filter({ hasNotText: '#' });
+    const firstButton = buttons.first();
+    
+    if (await firstButton.count() > 0) {
+      try {
+        await firstButton.click();
+        await this.page.waitForLoadState('domcontentloaded', { timeout: 8000 });
+        
+        const currentUrl = this.page.url();
+        this.log(`Кнопка кликнута, текущий URL: ${currentUrl}`, 'info');
+        
+        await this.page.goBack({ timeout: 20000 });
+        await this.page.waitForLoadState('domcontentloaded', { timeout: 8000 });
+      } catch (error) {
+        this.log(`Ошибка при проверке кнопки: ${error instanceof Error ? error.message : 'Unknown error'}`, 'warn');
+      }
+    } else {
+      this.log('Кнопки не найдены на странице', 'warn');
+    }
+  }
+
+  /**
+   * Проверка наличия PDF/DOC документов на странице
+   * Устраняет дублирование кода из тестов
+   */
+  async checkDocumentLinks(): Promise<boolean> {
+    const docLinks = this.page.locator('a[href*=".pdf"], a[href*=".doc"], a[href*=".docx"]');
+    const count = await docLinks.count();
+    
+    if (count > 0) {
+      try {
+        await expect(docLinks.first(), 'Первая ссылка на документ должна быть видимой').toBeVisible({ timeout: 5000 });
+        this.log(`Найдено ${count} ссылок на документы`, 'info');
+        return true;
+      } catch (error) {
+        this.log(`Документы найдены, но не видны: ${error instanceof Error ? error.message : 'Unknown error'}`, 'warn');
+        return false;
+      }
+    }
+    
+    this.log('Документы не найдены на странице', 'info');
+    return false;
+  }
+
+  /**
+   * Проверка контактных данных на странице (email, телефон)
+   * Устраняет дублирование кода из тестов
+   */
+  async checkContactLinks(): Promise<boolean> {
+    const contacts = this.page.locator('a[href^="tel:"], a[href^="mailto:"]');
+    const count = await contacts.count();
+    
+    if (count > 0) {
+      try {
+        await expect(contacts.first(), 'Первый контакт должен быть видимым').toBeVisible({ timeout: 5000 });
+        this.log(`Найдено ${count} контактов`, 'info');
+        return true;
+      } catch (error) {
+        this.log(`Контакты найдены, но не видны: ${error instanceof Error ? error.message : 'Unknown error'}`, 'warn');
+        return false;
+      }
+    }
+    
+    this.log('Контакты не найдены на странице', 'info');
+    return false;
+  }
+
+  /**
+   * Безопасное ожидание элемента с логированием
+   */
+  async safeWaitForElement(
+    locator: Locator,
+    description: string,
+    timeout: number = 5000
+  ): Promise<boolean> {
+    try {
+      await expect(locator, `${description} должен быть видимым`).toBeVisible({ timeout });
+      this.log(`${description} найден`, 'info');
+      return true;
+    } catch (error) {
+      this.log(`${description} не найден: ${error instanceof Error ? error.message : 'Unknown error'}`, 'warn');
+      return false;
+    }
   }
 }
 
