@@ -1,0 +1,76 @@
+{
+  "name": "rgs-autotests",
+  "version": "1.0.0",
+  "description": "Автотесты для РГС: SMOKE + REGRESS + API",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+
+    "test:smoke": "playwright test --project='SMOKE PROD › Chrome'",
+    "test:smoke:prod": "playwright test --project='SMOKE PROD › Chrome'",
+    "test:smoke:prod:safari": "playwright test --project='SMOKE PROD › Safari'",
+    "test:smoke:prod:all": "playwright test --project='SMOKE PROD › Chrome' --project='SMOKE PROD › Safari'",
+    "test:smoke:test": "playwright test --project='SMOKE TEST › Chrome'",
+    "test:smoke:test:safari": "playwright test --project='SMOKE TEST › Safari'",
+    "test:smoke:test:all": "playwright test --project='SMOKE TEST › Chrome' --project='SMOKE TEST › Safari'",
+    "test:smoke:headed": "playwright test --project='SMOKE PROD › Chrome' --headed",
+
+    "test:regress": "playwright test --project='REGRESS › Chrome'",
+    "test:regress:safari": "playwright test --project='REGRESS › Safari'",
+    "test:regress:mobile": "playwright test --project='REGRESS › Mobile Chrome'",
+    "test:regress:all": "playwright test --project='REGRESS › Chrome' --project='REGRESS › Safari'",
+    "test:regress:headed": "playwright test --project='REGRESS › Chrome' --headed",
+
+    "test:api": "playwright test --project='API'",
+    "test:api:config": "playwright test --config=playwright.api.config.ts",
+    "test:api:ui": "playwright test --config=playwright.api.config.ts --ui",
+    "test:api:debug": "playwright test --config=playwright.api.config.ts --debug",
+
+    "test:report": "playwright show-report",
+    "test:trace": "playwright show-trace",
+
+    "allure:generate": "allure generate ./allure-results --output allure-report",
+    "allure:open": "allure open ./allure-report",
+    "allure:serve": "allure serve ./allure-results",
+
+    "clean": "rm -rf test-results playwright-report playwright-api-report allure-results allure-report",
+
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint tests/",
+    "lint:fix": "eslint tests/ --fix",
+    "format": "prettier --write \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"tests/**/*.ts\"",
+    "validate": "npm run typecheck && npm run lint && npm run format:check"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^20.10.0",
+    "allure": "^3.0.1",
+    "allure-js-commons": "^3.0.1",
+    "allure-playwright": "^3.4.5",
+    "dotenv": "^16.3.1",
+    "eslint": "^9.0.0",
+    "eslint-plugin-playwright": "^1.6.0",
+    "prettier": "^3.2.0",
+    "typescript": "^5.3.0",
+    "typescript-eslint": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "e2e",
+    "testing",
+    "automation",
+    "smoke",
+    "regression"
+  ],
+  "author": "QA Team",
+  "license": "MIT"
+}
