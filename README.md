@@ -1,306 +1,305 @@
-# 🎯 Автотесты РГС - Smoke Testing
+# RGS Autotests — SMOKE + REGRESS + API
 
-Автоматизированные smoke-тесты для сайта rgs.ru с использованием Playwright и Page Object Model.
+Единый проект автотестов для сайта rgs.ru, объединяющий smoke-тесты, regression-тесты и API-тесты. Написан на Playwright + TypeScript с использованием паттерна Page Object Model.
 
-## ✅ Что тестируется
+## 📊 Статистика тестов
 
-- 29 основных страниц сайта
-- Загрузка и отображение контента
-- Работа форм и навигации
-- Функциональность на Chromium и Safari
+| Набор | Chrome | Safari | Mobile | API | Всего |
+|-------|--------|--------|--------|-----|-------|
+| **SMOKE PROD** | 34 | 34 | — | — | 68 |
+| **SMOKE TEST** | 34 | 34 | — | — | 68 |
+| **REGRESS** | 87 | 87 | 2 | — | 176 |
+| **API** | — | — | — | 30 | 30 |
+| **ИТОГО** | — | — | — | — | **342** |
 
-## 🚀 Быстрый старт
+## 🎯 Playwright Projects (чекбоксы в UI)
 
-```bash
-# Установка зависимостей
-npm install
+Проект использует Playwright projects для переключения между наборами тестов:
 
-# Запуск всех тестов на PROD (по умолчанию)
-npm test
+1. **SMOKE PROD › Chrome** — smoke-тесты на PROD (www.rgs.ru)
+2. **SMOKE PROD › Safari** — smoke-тесты на PROD (Safari)
+3. **SMOKE TEST › Chrome** — smoke-тесты на TEST (rgsru-test.rgs.ru)
+4. **SMOKE TEST › Safari** — smoke-тесты на TEST (Safari)
+5. **REGRESS › Chrome** — regression-тесты (Chrome)
+6. **REGRESS › Safari** — regression-тесты (Safari)
+7. **REGRESS › Mobile Chrome** — mobile-тесты (Pixel 5)
+8. **REGRESS › Mobile Safari** — mobile-тесты (iPhone 13)
+9. **API** — API-тесты
 
-# Запуск на PROD явно
-npm run test:prod
-
-# Запуск на TEST стенде
-npm run test:test
-
-# Запуск с визуализацией
-npm run test:headed
-
-# Запуск в конкретном браузере
-npm run test:chrome
-npm run test:safari
-
-# С Allure отчетом
-npm test
-npm run allure:generate
-npm run allure:serve
-```
-
-### 🌐 Мульти-окружение
-
-Тесты поддерживают запуск на разных окружениях:
-
-```bash
-# PROD окружение (https://www.rgs.ru)
-npm run test:prod              # Все тесты
-npm run test:prod:chrome       # Только Chrome
-npm run test:prod:safari       # Только Safari
-
-# TEST окружение (https://rgsru-test.rgs.ru)
-npm run test:test              # Все тесты
-npm run test:test:chrome       # Только Chrome
-npm run test:test:safari       # Только Safari
-npm run test:test:headed       # С видимым браузером
-```
-
-📚 **Подробнее**: см. [ENVIRONMENTS.md](ENVIRONMENTS.md) для полного списка команд
-
-## 📊 Структура проекта
+## 📁 Структура проекта
 
 ```
+rgs-autotests/
 ├── tests/
-│   ├── smoke-tests.spec.js         # 29 smoke-тестов
-│   ├── performance-check.spec.js   # Тесты производительности
-│   └── pages/                      # Page Object Model
-│       ├── BasePage.js             # ✅ Базовый класс с точными локаторами
-│       ├── MainPage.js             # ✅ Главная страница
-│       ├── ProductPage.js          # ✅ Страницы продуктов (ОСАГО и тд)
-│       ├── FormPage.js             # ✅ Формы
-│       ├── NewsPage.js
-│       ├── OfficeMapPage.js
-│       ├── FeedbackPage.js
-│       └── InsuranceRulesPage.js
-├── scripts/
-│   ├── analyze-page-structure.js  # Анализ структуры сайта
-│   ├── update-locators.js         # 🔄 Актуализация локаторов
-│   ├── page-structures.json       # Сохраненная структура
-│   └── locators-health.json       # Статус локаторов
-├── playwright.config.js
-├── package.json
-└── README.md
+│   ├── smoke/                          # SMOKE-тесты
+│   │   ├── smoke-tests.spec.ts         # 32 smoke-теста
+│   │   ├── email-verification.spec.ts  # 2 email-теста
+│   │   ├── pages/                      # Page Objects для smoke
+│   │   │   ├── BasePage.ts            # Базовый POM с smart locators
+│   │   │   ├── MainPage.ts
+│   │   │   ├── ProductPage.ts
+│   │   │   └── ...
+│   │   └── fixtures/
+│   │       ├── custom-fixtures.ts
+│   │       └── test-data.ts
+│   │
+│   ├── regress/                        # REGRESS-тесты
+│   │   ├── *.spec.ts                   # 15 UI spec-файлов
+│   │   ├── pages/                      # Page Objects для regress
+│   │   │   ├── BasePage.ts
+│   │   │   ├── MainPage.ts
+│   │   │   ├── ChatbotPage.ts
+│   │   │   └── ...
+│   │   ├── fixtures/
+│   │   │   └── custom-test.ts          # NetworkMonitor, custom matchers
+│   │   ├── constants/                  # Константы
+│   │   ├── types/                      # TypeScript types
+│   │   ├── utils/                      # Утилиты
+│   │   └── helpers/                    # Helpers
+│   │
+│   ├── api/                            # API-тесты
+│   │   ├── email-verification-api.spec.ts
+│   │   ├── feedback-form-api.spec.ts
+│   │   └── ...
+│   │
+│   └── seed.spec.ts                    # Seed-тест
+│
+├── scripts/                            # Утилиты (из SMOKE.RGS)
+├── docs/                               # Документация
+├── playwright.config.ts                # Единый конфиг с 9 projects
+├── playwright.api.config.ts            # Отдельный для API
+├── package.json                        # Объединённые dependencies
+└── tsconfig.json                       # ESM-конфиг
 ```
 
-## 🎯 Особенности
-
-### ✅ Точные локаторы с реального сайта
-
-Все локаторы получены путем анализа реальной структуры сайта:
-
-```javascript
-// ❌ Было (общие предположения)
-this.banner = page.locator('[class*="banner"]');
-
-// ✅ Стало (точные локаторы с сайта)
-this.banner = page.locator('.slider-navigation, .slider');
-this.h1 = page.locator('h1.title--h1');
-this.menuButton = page.locator('button.action-item:has-text("Меню")');
-```
-
-### 🔄 Система актуализации локаторов
-
-Запускайте периодически для проверки:
+## 🚀 Установка
 
 ```bash
-# Анализ структуры сайта (получить новые локаторы)
-node scripts/analyze-page-structure.js
-
-# Проверка актуальности текущих локаторов
-node scripts/update-locators.js
+npm install
 ```
 
-**Результат**: Скрипт предупредит если локаторы устарели!
+## 🧪 Запуск тестов
 
-### 📊 Что проверяют скрипты актуализации:
+### SMOKE-тесты
 
-1. **analyze-page-structure.js**:
-   - Открывает основные страницы
-   - Анализирует DOM структуру
-   - Сохраняет классы, ID, теги элементов
-   - Генерирует `page-structures.json`
-
-2. **update-locators.js**:
-   - Проверяет все текущие локаторы
-   - Считает найденные элементы
-   - Выявляет устаревшие локаторы
-   - Генерирует `locators-health.json`
-
-## 📋 Список тестов
-
-1. ✅ Политика обработки ПД
-2. ✅ Финансовый уполномоченный
-3. ✅ Правила страхования
-4. ✅ Информация для получателей страховых услуг
-5. ✅ Пользовательское соглашение
-... и еще 24 теста
-
-## 🔧 Конфигурация
-
-### Браузеры:
-- ✅ Chromium (Desktop Chrome)
-- ✅ WebKit (Safari)
-
-### Timeouts:
-- Обычные страницы: 60s
-- Медленные страницы: 120s
-
-### Особенности:
-- Геолокация для карт (Москва)
-- Скриншоты при ошибках
-- Видео для упавших тестов
-- Мониторинг производительности
-
-## 📊 Отчеты
-
-### HTML Report (быстрый просмотр)
 ```bash
-npm test                 # Запуск тестов
-npm run report:show      # Открыть HTML отчет
-```
-✅ Генерируется автоматически, открывается моментально
+# PROD окружение (www.rgs.ru)
+npm run test:smoke              # Chrome
+npm run test:smoke:prod         # Chrome (алиас)
+npm run test:smoke:prod:safari  # Safari
+npm run test:smoke:prod:all     # Chrome + Safari
 
-### Allure Report (детальный)
+# TEST окружение (rgsru-test.rgs.ru)
+npm run test:smoke:test         # Chrome
+npm run test:smoke:test:safari  # Safari
+npm run test:smoke:test:all     # Chrome + Safari
+
+# С видимым браузером
+npm run test:smoke:headed
+```
+
+### REGRESS-тесты
+
 ```bash
-npm run allure:generate  # Генерация
-npm run allure:serve     # Открыть в браузере
+npm run test:regress            # Chrome
+npm run test:regress:safari     # Safari
+npm run test:regress:mobile     # Mobile Chrome (Pixel 5)
+npm run test:regress:all        # Chrome + Safari
+npm run test:regress:headed     # С видимым браузером
 ```
-✅ Подробные отчеты с историей, графиками и трендами
 
-## 🔄 Workflow обновления локаторов
+### API-тесты
 
-### Когда обновлять локаторы?
-
-- 🔸 После редизайна сайта
-- 🔸 При изменении CSS классов
-- 🔸 Если тесты начали падать массово
-- 🔸 Раз в месяц для профилактики
-
-### Как обновить локаторы:
-
-1. **Проверка актуальности**:
 ```bash
-node scripts/update-locators.js
+npm run test:api                # API-тесты
+npm run test:api:config         # С отдельным конфигом
+npm run test:api:ui             # UI-режим для API
+npm run test:api:debug          # Debug для API
 ```
 
-2. **Если устарели - анализ новой структуры**:
+### Все тесты
+
 ```bash
-node scripts/analyze-page-structure.js
+npm test                        # Все тесты (все projects)
+npm run test:ui                 # Playwright UI с чекбоксами
+npm run test:headed             # Все с видимым браузером
+npm run test:debug              # Debug-режим
 ```
 
-3. **Обновление Page Objects**:
-   - Откройте `scripts/page-structures.json`
-   - Посмотрите новые классы/ID
-   - Обновите соответствующие Page Objects
+### Запуск по grep
 
-4. **Тестирование**:
 ```bash
-npm test
+# По ID теста (smoke)
+npm test -- --grep "@allure.id:2"
+
+# По названию
+npm test -- --grep "Политика обработки"
+
+# Конкретный файл
+npm test -- tests/smoke/smoke-tests.spec.ts
+
+# Конкретный project
+npm test -- --project="SMOKE PROD › Chrome"
 ```
 
-## 💡 Best Practices
+## 📊 Отчёты
 
-### ✅ Реализованные улучшения
+### Allure Report
 
-#### 1. **Централизованные тестовые данные**
+```bash
+npm run allure:generate         # Генерация из allure-results
+npm run allure:open             # Открыть сгенерированный
+npm run allure:serve            # Быстрый просмотр
+```
+
+### HTML Report (Playwright)
+
+```bash
+npm run test:report             # playwright show-report
+```
+
+### Очистка
+
+```bash
+npm run clean                   # Удалить все артефакты
+```
+
+## 🏗️ Архитектура
+
+### Page Object Model (POM)
+
+Оба набора тестов (SMOKE и REGRESS) используют POM, но с разными реализациями:
+
+**SMOKE** — smart locator healing:
 ```typescript
-import { TestData, TestDataGenerator } from './fixtures/test-data';
-
-// Генерация данных
-const email = TestDataGenerator.generateEmail('test');
-const phone = TestDataGenerator.generatePhoneNumber();
-
-// Использование констант
-await page.goto(TestData.urls.feedback);
+const basePage = new BasePage(page);
+await basePage.goto('/about/politika');
+await basePage.checkH1Heading('политика');
 ```
 
-#### 2. **Custom Fixtures**
+**REGRESS** — custom fixtures + NetworkMonitor:
 ```typescript
-import { test } from './fixtures/custom-fixtures';
+import { test, expect } from './fixtures/custom-test';
 
-test('Мой тест', async ({ pageWithScreenshots, autoLog }) => {
-  // Автоматическое логирование и скриншоты при ошибках
+test('Test name', async ({ mainPage, networkMonitor }) => {
+  await mainPage.goto();
+  // ...
+  networkMonitor.expectNoErrors();
 });
 ```
 
-#### 3. **Helper-методы для устранения дублирования**
-```typescript
-const basePage = new BasePage(page);
+### Ключевые особенности
 
-// Вместо дублирования кода
-await basePage.checkFirstLinkNavigation();
-await basePage.checkDocumentLinks();
-await basePage.checkContactLinks();
-```
+**SMOKE:**
+- ✅ Smart locator healing (BasePage с fallback-стратегиями)
+- ✅ Строгая проверка H1 (ровно один H1 на странице)
+- ✅ Allure metadata annotations (`@allure.id:N`)
+- ✅ Поддержка PROD и TEST окружений
 
-#### 4. **Улучшенная обработка ошибок**
-- Все ошибки логируются с контекстом
-- Информативные сообщения об ошибках
-- Уровни логирования (info, warn, error)
+**REGRESS:**
+- ✅ NetworkMonitor (отслеживание 4xx/5xx)
+- ✅ Custom matchers (toHaveHoverEffect, toHaveRedColor, toBeClickable)
+- ✅ Path aliases (`@pages/*`, `@fixtures/*`, etc.)
+- ✅ Comprehensive TypeScript types
+- ✅ Mobile testing support
 
-#### 5. **Двойная отчетность**
-- **HTML Reporter** - быстрый просмотр результатов
-- **Allure Reporter** - детальные отчеты
+**API:**
+- ✅ Отдельный конфиг (playwright.api.config.ts)
+- ✅ API endpoint testing
+- ✅ Rate limiting tests
+- ✅ Email verification flows
 
-📚 **Полное руководство**: см. [docs/BEST-PRACTICES-GUIDE.md](docs/BEST-PRACTICES-GUIDE.md)
+## ⚙️ Конфигурация
 
-### ✅ DO:
-- Используйте точные классы с сайта
-- Используйте тестовые данные из `fixtures/test-data.ts`
-- Используйте custom fixtures для общих операций
-- Используйте helper-методы из BasePage
-- Логируйте все ошибки с контекстом
-- Добавляйте информативные сообщения в assertions
-- Обновляйте локаторы при изменениях
-- Запускайте `update-locators.js` периодически
-- Используйте Page Object Model
-- Добавляйте fallback локаторы
+### Retries
+- **Локально**: 1 retry
+- **CI/CD**: 2 retries
 
-### ❌ DON'T:
-- Не используйте XPath без необходимости
-- Не полагайтесь на позиционные селекторы (`:nth-child`)
-- Не используйте `data-testid` если их нет на сайте
-- Не делайте слишком общие локаторы `[class*="btn"]`
-- Не хардкодьте тестовые данные в тестах
-- Не игнорируйте ошибки молча (`catch(() => {})`)
+### Workers
+- **Локально**: 4 workers
+- **CI/CD**: 2 workers
 
-## 🐛 Troubleshooting
+### Timeouts
+- **Тест**: 60 секунд
+- **SMOKE Chrome action**: 15 секунд, navigation: 60 секунд
+- **SMOKE Safari action**: 30 секунд, navigation: 90 секунд (Safari медленнее с SPA)
+- **REGRESS action**: 10 секунд, navigation: 30 секунд
+- **API action**: 15 секунд
 
-### Тесты падают из-за локаторов?
+### Reporters
+- List (console)
+- JSON (`test-results/test-results.json`)
+- JUnit (`test-results/junit-results.xml`)
+- Allure (`allure-results/`)
+- HTML (`playwright-report/`)
+
+## 🔧 Утилиты
+
+### TypeScript проверка
 
 ```bash
-# 1. Проверьте какие локаторы не работают
-node scripts/update-locators.js
-
-# 2. Проанализируйте текущую структуру
-node scripts/analyze-page-structure.js
-
-# 3. Обновите Page Objects с новыми классами
+npm run typecheck
 ```
 
-### Медленная загрузка?
+### Linting & Formatting
 
-Это нормально для автотестов - Playwright ждет все ресурсы (аналитика, метрики).
-Вручную страница визуально готова быстрее.
+```bash
+npm run lint                    # ESLint
+npm run lint:fix                # ESLint с автофиксом
+npm run format                  # Prettier
+npm run format:check            # Проверка форматирования
+npm run validate                # typecheck + lint + format
+```
 
-## 📞 Контакты
+### Codegen
 
-- Автотесты созданы для РГС
-- Используют реальные локаторы с сайта
-- Автоматическая актуализация встроена
+```bash
+npx playwright codegen https://www.rgs.ru
+```
 
----
+## 📝 Документация
 
-**Версия**: 3.2  
-**Последнее обновление**: Мульти-окружение + обработка Smart Captcha  
-**Оценка качества**: 9.5/10 (соответствие best practices)  
-**Статус**: ✅ Все тесты работают на PROD и TEST окружениях!
+- [CLAUDE.md](CLAUDE.md) — инструкции для Claude Code
+- [TEST_CASES.md](TEST_CASES.md) — все тест-кейсы с шагами
+- [CHANGELOG.md](CHANGELOG.md) — история изменений
+- [ENVIRONMENTS.md](ENVIRONMENTS.md) — описание окружений
 
-### 🆕 Что нового в 3.2:
-- ✅ **Поддержка мульти-окружения** (PROD и TEST стенды)
-- ✅ **Smart Captcha обработка** в email-верификации
-- ✅ Централизованные тестовые данные
-- ✅ Custom fixtures для автоматизации setup/teardown
-- ✅ Helper-методы для устранения дублирования
-- ✅ Улучшенная обработка ошибок с логированием
-- ✅ Двойная система отчетности (HTML + Allure)
-- ✅ Информативные сообщения об ошибках
+## 🎯 Best Practices
+
+✅ **Separation of Concerns** — smoke и regress полностью независимы
+✅ **DRY** — переиспользование через POM
+✅ **Типобезопасность** — TypeScript strict mode
+✅ **Явные ожидания** — expect с таймаутами
+✅ **Приоритет ролевым селекторам** — getByRole > getByText > CSS
+✅ **Независимость тестов** — каждый тест может запускаться отдельно
+✅ **Trace & Screenshots** — сохранение на failure
+✅ **Allure integration** — детальные отчёты
+
+## 🔄 Миграция с отдельных проектов
+
+Этот проект объединяет:
+- **SMOKE.RGS** → `tests/smoke/`
+- **regress-tests** → `tests/regress/` + `tests/api/`
+
+Все команды и тесты работают точно так же, как в отдельных проектах.
+
+## 📦 Зависимости
+
+- `@playwright/test` ^1.58.0
+- `typescript` ^5.3.0
+- `allure-playwright` ^3.4.5
+- `allure-js-commons` ^3.0.1 (для smoke)
+- `dotenv` ^16.3.1
+- `eslint` + `prettier`
+
+## 🤝 Контрибьюция
+
+При добавлении новых тестов:
+1. Выбери правильную папку (`smoke` или `regress`)
+2. Следуй паттерну Page Object Model
+3. Добавь тест-кейс в `TEST_CASES.md`
+4. Запусти `npm run validate` перед коммитом
+
+## 📄 Лицензия
+
+MIT

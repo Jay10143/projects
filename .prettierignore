@@ -1,0 +1,27 @@
+# Ignore artifacts
+node_modules/
+dist/
+build/
+
+# Test results
+test-results/
+playwright-report/
+playwright-api-report/
+allure-results/
+allure-report/
+
+# Snapshots
+*-snapshots/
+
+# Coverage
+coverage/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+
+# Locks
+package-lock.json

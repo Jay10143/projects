@@ -1,46 +1,76 @@
 {
-  "name": "rgs-smoke-tests",
+  "name": "rgs-autotests",
   "version": "1.0.0",
-  "description": "SMOKE тесты для РГС",
+  "description": "Автотесты для РГС: SMOKE + REGRESS + API",
+  "type": "module",
   "scripts": {
-    "clean:allure": "rm -rf allure-results",
-    "clean:test-results": "rm -rf test-results",
-    "clean:playwright-report": "rm -rf playwright-report",
-    "clean:all": "npm run clean:allure && npm run clean:test-results && npm run clean:playwright-report",
-    "codegen": "node node_modules/playwright-core/cli.js codegen",
-    "test": "npm run clean:allure && npm run clean:test-results && node node_modules/@playwright/test/cli.js test",
-    "test:clean": "npm run clean:all && node node_modules/@playwright/test/cli.js test",
-    "test:headed": "npm run clean:allure && npm run clean:test-results && node node_modules/@playwright/test/cli.js test --headed",
-    "test:headed:clean": "npm run clean:all && node node_modules/@playwright/test/cli.js test --headed",
-    "test:ui": "npm run clean:allure && npm run clean:test-results && node node_modules/@playwright/test/cli.js test --ui",
-    "test:chrome": "npm run clean:allure && npm run clean:test-results && node node_modules/@playwright/test/cli.js test --project=chromium",
-    "test:chrome:clean": "npm run clean:all && node node_modules/@playwright/test/cli.js test --project=chromium",
-    "test:firefox": "npm run clean:allure && npm run clean:test-results && node node_modules/@playwright/test/cli.js test --project=firefox",
-    "test:safari": "npm run clean:allure && npm run clean:test-results && node node_modules/@playwright/test/cli.js test --project=webkit",
-    "test:safari:clean": "npm run clean:all && node node_modules/@playwright/test/cli.js test --project=webkit",
-    "test:prod": "npm run clean:allure && npm run clean:test-results && BASE_URL=https://www.rgs.ru node node_modules/@playwright/test/cli.js test",
-    "test:prod:clean": "npm run clean:all && BASE_URL=https://www.rgs.ru node node_modules/@playwright/test/cli.js test",
-    "test:prod:chrome": "npm run clean:allure && npm run clean:test-results && BASE_URL=https://www.rgs.ru node node_modules/@playwright/test/cli.js test --project=chromium",
-    "test:prod:safari": "npm run clean:allure && npm run clean:test-results && BASE_URL=https://www.rgs.ru node node_modules/@playwright/test/cli.js test --project=webkit",
-    "test:test": "npm run clean:allure && npm run clean:test-results && BASE_URL=https://rgsru-test.rgs.ru node node_modules/@playwright/test/cli.js test",
-    "test:test:clean": "npm run clean:all && BASE_URL=https://rgsru-test.rgs.ru node node_modules/@playwright/test/cli.js test",
-    "test:test:chrome": "npm run clean:allure && npm run clean:test-results && BASE_URL=https://rgsru-test.rgs.ru node node_modules/@playwright/test/cli.js test --project=chromium",
-    "test:test:safari": "npm run clean:allure && npm run clean:test-results && BASE_URL=https://rgsru-test.rgs.ru node node_modules/@playwright/test/cli.js test --project=webkit",
-    "test:test:headed": "npm run clean:allure && npm run clean:test-results && BASE_URL=https://rgsru-test.rgs.ru node node_modules/@playwright/test/cli.js test --headed",
-    "allure:generate": "rm -rf allure-report && npx allure generate allure-results -o allure-report",
-    "allure:open": "npx allure open allure-report",
-    "allure:serve": "npx allure open allure-results",
-    "allure:report": "npx allure open allure-results --port 8080",
-    "report:show": "npx playwright show-report",
-    "report:open": "npx playwright show-report playwright-report"
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+
+    "test:smoke": "playwright test --project='SMOKE PROD › Chrome'",
+    "test:smoke:prod": "playwright test --project='SMOKE PROD › Chrome'",
+    "test:smoke:prod:safari": "playwright test --project='SMOKE PROD › Safari'",
+    "test:smoke:prod:all": "playwright test --project='SMOKE PROD › Chrome' --project='SMOKE PROD › Safari'",
+    "test:smoke:test": "playwright test --project='SMOKE TEST › Chrome'",
+    "test:smoke:test:safari": "playwright test --project='SMOKE TEST › Safari'",
+    "test:smoke:test:all": "playwright test --project='SMOKE TEST › Chrome' --project='SMOKE TEST › Safari'",
+    "test:smoke:headed": "playwright test --project='SMOKE PROD › Chrome' --headed",
+
+    "test:regress": "playwright test --project='REGRESS › Chrome'",
+    "test:regress:safari": "playwright test --project='REGRESS › Safari'",
+    "test:regress:mobile": "playwright test --project='REGRESS › Mobile Chrome'",
+    "test:regress:all": "playwright test --project='REGRESS › Chrome' --project='REGRESS › Safari'",
+    "test:regress:headed": "playwright test --project='REGRESS › Chrome' --headed",
+
+    "test:api": "playwright test --project='API'",
+    "test:api:config": "playwright test --config=playwright.api.config.ts",
+    "test:api:ui": "playwright test --config=playwright.api.config.ts --ui",
+    "test:api:debug": "playwright test --config=playwright.api.config.ts --debug",
+
+    "test:report": "playwright show-report",
+    "test:trace": "playwright show-trace",
+
+    "allure:generate": "allure generate ./allure-results --output allure-report",
+    "allure:open": "allure open ./allure-report",
+    "allure:serve": "allure serve ./allure-results",
+
+    "clean": "rm -rf test-results playwright-report playwright-api-report allure-results allure-report",
+
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint tests/",
+    "lint:fix": "eslint tests/ --fix",
+    "format": "prettier --write \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"tests/**/*.ts\"",
+    "validate": "npm run typecheck && npm run lint && npm run format:check"
   },
   "devDependencies": {
-    "@playwright/test": "^1.57.0",
-    "@swc/core": "^1.15.2",
-    "@swc/helpers": "^0.5.17",
+    "@eslint/js": "^9.0.0",
+    "@playwright/test": "^1.58.0",
     "@types/node": "^20.10.0",
     "allure": "^3.0.1",
+    "allure-js-commons": "^3.0.1",
     "allure-playwright": "^3.4.5",
-    "typescript": "^5.3.0"
-  }
+    "dotenv": "^16.3.1",
+    "eslint": "^9.0.0",
+    "eslint-plugin-playwright": "^1.6.0",
+    "prettier": "^3.2.0",
+    "typescript": "^5.3.0",
+    "typescript-eslint": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "e2e",
+    "testing",
+    "automation",
+    "smoke",
+    "regression"
+  ],
+  "author": "QA Team",
+  "license": "MIT"
 }

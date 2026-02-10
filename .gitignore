@@ -1,10 +1,13 @@
+# Dependencies
 node_modules/
-/test-results/
-/playwright-report/
-/allure-report/
-/allure-results/
-/playwright/.cache/
-.DS_Store
+
+# Test results & reports
+test-results/
+playwright-report/
+playwright-api-report/
+allure-report/
+allure-results/
+playwright/.cache/
 
 # Logs
 *.log
@@ -15,3 +18,26 @@ test-output.log
 # Scripts output
 scripts/*.log
 scripts/screenshots/
+
+# macOS
+.DS_Store
+
+# IDE & Tools
+.idea/
+.vscode/
+.mcp.json
+.claude/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+
+# Temporary files
+*.tmp
+.playwright-mcp/
+
+# Lock files (optional - uncomment if you want to ignore)
+# package-lock.json
