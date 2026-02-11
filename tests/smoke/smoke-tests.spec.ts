@@ -277,7 +277,7 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
   });
 
   // Пункт 8: Раскрытие информации
-  test('8. Раскрытие информации @allure.id:8', async ({ page }) => {
+  test('8. Раскрытие информации @allure.id:8', async ({ page, baseURL }) => {
     await allure.description('Проверка отображения заголовков, текста и работы всех гиперссылок с переходами');
     await allure.label('story', 'Раскрытие информации');
 
@@ -286,8 +286,7 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
 
     await basePage.checkH1Heading('раскрытие');
 
-    const baseUrl = process.env.BASE_URL || 'https://www.rgs.ru';
-    const isProd = baseUrl.includes('www.rgs.ru');
+    const isProd = !baseURL?.includes('test');
 
     if (isProd) {
       // Расширенные проверки с переходами по ссылкам только для PROD стенда
@@ -520,7 +519,7 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
   });
 
   // Пункт 11: Информация о работе с обращениями
-  test('11. Информация о работе с обращениями @allure.id:11', async ({ page }) => {
+  test('11. Информация о работе с обращениями @allure.id:11', async ({ page, baseURL }) => {
     test.setTimeout(70000);
     await allure.description('Проверка заголовка, таблиц и ключевых гиперссылок');
     await allure.label('story', 'Информация о работе с обращениями');
@@ -531,8 +530,7 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
     await basePage.checkH1Heading('обращен');
 
     // Проверяем окружение
-    const baseUrl = process.env.BASE_URL || 'https://www.rgs.ru';
-    const isProd = baseUrl.includes('www.rgs.ru');
+    const isProd = !baseURL?.includes('test');
 
     if (isProd) {
       // Расширенные проверки для PROD стенда
@@ -775,14 +773,14 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
   });
 
   // Пункт 15: Период «охлаждения»
-  test('15. Период «охлаждения» @allure.id:15', async ({ page }) => {
+  test('15. Период «охлаждения» @allure.id:15', async ({ page, baseURL }) => {
     await allure.description('Проверка заголовков, ключевых ссылок и структуры страницы (PROD и TEST отличаются)');
     await allure.label('story', 'Период охлаждения');
 
     const basePage = new BasePage(page);
     await basePage.goto('/about/period-okhlazhdeniya');
 
-    const isProd = !process.env.BASE_URL || process.env.BASE_URL.includes('www.rgs.ru');
+    const isProd = !baseURL?.includes('test');
     const mainContent = page.locator('main');
 
     // Проверка H1 заголовка (разный на PROD и TEST)
@@ -836,7 +834,7 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
   });
 
   // Пункт 16: Страховой случай (раздел)
-  test('16. Страховой случай (раздел) @allure.id:16', async ({ page }) => {
+  test('16. Страховой случай (раздел) @allure.id:16', async ({ page, baseURL }) => {
     await allure.description('Проверка баннеров страховых случаев для частных лиц');
     await allure.label('story', 'Страховой случай');
 
@@ -846,7 +844,7 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
     await basePage.checkH1Heading();
     await basePage.scrollToBottom();
 
-    const isProd = !process.env.BASE_URL || process.env.BASE_URL.includes('www.rgs.ru');
+    const isProd = !baseURL?.includes('test');
 
     // Данные баннеров для PROD (9 баннеров для частных лиц)
     const prodBanners = [
@@ -912,9 +910,9 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
   });
 
   // Пункт 18: Автомобиль
-  test('18. Автомобиль @allure.id:18', async ({ page }) => {
+  test('18. Автомобиль @allure.id:18', async ({ page, baseURL }) => {
     // Тест только для PROD - TEST стенд имеет совершенно другую структуру страницы
-    const isProd = !process.env.BASE_URL || process.env.BASE_URL.includes('www.rgs.ru');
+    const isProd = !baseURL?.includes('test');
     test.skip(!isProd, 'Тест предназначен только для PROD окружения');
 
     await allure.description('Проверка страницы страхового случая для автомобиля: заголовки секций ОСАГО/КАСКО/Зелёная карта, ключевые кнопки и навигация');
@@ -957,7 +955,7 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
   });
 
   // Пункт 19: ОСАГО
-  test('19. ОСАГО @allure.id:19', async ({ page }) => {
+  test('19. ОСАГО @allure.id:19', async ({ page, baseURL }) => {
     test.setTimeout(80000);
     await allure.description('Комплексная проверка ключевой страницы ОСАГО: заголовки, секции, калькулятор (только PROD), кнопки, FAQ, отзывы клиентов');
     await allure.label('story', 'ОСАГО');
@@ -965,7 +963,7 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
     const basePage = new BasePage(page);
     await basePage.goto('/auto/osago');
 
-    const isProd = !process.env.BASE_URL || process.env.BASE_URL.includes('www.rgs.ru');
+    const isProd = !baseURL?.includes('test');
 
     // Проверка H1 (разный для PROD и TEST)
     if (isProd) {
@@ -1371,11 +1369,11 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
   });
 
   // Пункт 25: Проверка выпадающих списков формы обратной связи (GraphQL)
-  test('25. Проверка выпадающих списков формы обратной связи (GraphQL) @allure.id:25', async ({ page }) => {
+  test('25. Проверка выпадающих списков формы обратной связи (GraphQL) @allure.id:25', async ({ page, baseURL }) => {
     test.setTimeout(90000);
     await allure.description('Проверка всех пунктов выпадающего списка темы обращения и GraphQL запроса при загрузке страницы');
     await allure.label('story', 'Форма обратной связи - выпадающие списки');
-    
+
     // Константы
     const GRAPHQL_URL = 'www-api.rgs.ru/graphql';
     const EXPECTED_OPTIONS = [
@@ -1387,10 +1385,9 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
       'Благодарность',
       'Другое'
     ];
-    
+
     // Определяем окружение (тестовое или продакшен)
-    const baseURL = process.env.BASE_URL || 'https://www.rgs.ru';
-    const isTestEnvironment = baseURL.includes('test');
+    const isTestEnvironment = baseURL?.includes('test') || false;
 
     // ARRANGE: Настраиваем перехват GraphQL запросов ДО загрузки страницы (только для PROD)
     const graphqlResponses: Array<{ url: string; status: number; statusText: string; timestamp: number }> = [];
@@ -1490,13 +1487,13 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
   });
 
   // Пункт 26: Согласие на маркетинговые коммуникации
-  test('26. Согласие на маркетинговые коммуникации @allure.id:26', async ({ page }) => {
+  test('26. Согласие на маркетинговые коммуникации @allure.id:26', async ({ page, baseURL }) => {
     test.setTimeout(80000);
     await allure.description('Проверка заголовков, ключевых секций контента и специфичных элементов для каждой среды');
     await allure.label('story', 'Согласие на маркетинговые коммуникации');
 
     const basePage = new BasePage(page);
-    const isTestEnvironment = process.env.BASE_URL?.includes('rgsru-test');
+    const isTestEnvironment = baseURL?.includes('test') || false;
 
     await basePage.goto('/comm');
 
@@ -1737,9 +1734,9 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
   });
 
   // Пункт 32: Продление полиса (Landing)
-  test('32. Продление полиса @allure.id:32', async ({ page }) => {
+  test('32. Продление полиса @allure.id:32', async ({ page, baseURL }) => {
     // Тест только для PROD - на TEST стенде страница не нужна
-    const isProd = !process.env.BASE_URL || process.env.BASE_URL.includes('www.rgs.ru');
+    const isProd = !baseURL?.includes('test');
     test.skip(!isProd, 'Тест предназначен только для PROD окружения');
 
     await allure.description('Проверка отображения страницы продления полисов: заголовков, фильтров категорий, всех 8 карточек страховых продуктов и их ссылок');
@@ -1807,9 +1804,9 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
   });
 
   // Пункт 33: Личный кабинет ДМС (Лендинг приложения)
-  test('33. Личный кабинет ДМС @allure.id:33', async ({ page }) => {
+  test('33. Личный кабинет ДМС @allure.id:33', async ({ page, baseURL }) => {
     // Тест только для PROD - на TEST стенде страница отличается
-    const isProd = !process.env.BASE_URL || process.env.BASE_URL.includes('www.rgs.ru');
+    const isProd = !baseURL?.includes('test');
     test.skip(!isProd, 'Тест предназначен только для PROD окружения');
 
     await allure.description('Проверка лендинга приложения РГС ДМС: заголовков, CTA-кнопок, карточек функций и инструкций по установке');
