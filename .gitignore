@@ -24,7 +24,8 @@ scripts/screenshots/
 
 # IDE & Tools
 .idea/
-.vscode/
+.vscode/*
+!.vscode/settings.json
 .mcp.json
 .claude/
 *.swp

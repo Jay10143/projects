@@ -1,0 +1,20 @@
+{
+  // Playwright Test Runner — включены все проекты по умолчанию
+  "playwright.env": {},
+  "playwright.reuseBrowser": false,
+  "playwright.showTrace": false,
+
+  // Проекты для чекбоксов в Test Explorer
+  // Соответствуют именам projects из playwright.config.ts
+  "playwright.projects": [
+    "SMOKE PROD › Chrome",
+    "SMOKE PROD › Safari",
+    "SMOKE TEST › Chrome",
+    "SMOKE TEST › Safari",
+    "REGRESS › Chrome",
+    "REGRESS › Safari",
+    "REGRESS › Mobile Chrome",
+    "REGRESS › Mobile Safari",
+    "API"
+  ]
+}
