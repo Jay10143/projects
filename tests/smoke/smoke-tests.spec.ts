@@ -1281,7 +1281,7 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
 
     // На / — есть h1/h2, на /main — секция "Популярное". Проверяем оба варианта
     // через OR-локатор, чтобы тест не ломался при позднем A/B редиректе.
-    const mainContent = page.locator('h1, h2, :text("Популярное")').first();
+    const mainContent = page.locator('h1, h2, :text("Популярное")').filter({ visible: true }).first();
     await expect(mainContent, 'Главный контент (заголовок или секция "Популярное") должен быть видимым').toBeVisible({ timeout: 5000 });
 
     // Контент о страховых продуктах
