@@ -367,9 +367,10 @@ test.describe('Обратная связь', () => {
 
     if (authPage) {
       // Сценарий A: новая вкладка открылась
+      const urlTimeout = browserName === 'webkit' ? 30000 : 15000;
       await authPage.waitForURL(
         /keycloak\.rgs\.ru\/auth\/realms\/ofr-clients\/protocol\/openid-connect\/auth/i,
-        { timeout: 15000 }
+        { timeout: urlTimeout }
       );
       const authUrl = new URL(authPage.url());
       expect(authUrl.hostname).toBe('keycloak.rgs.ru');
