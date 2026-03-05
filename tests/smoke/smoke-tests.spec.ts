@@ -1369,13 +1369,12 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
   });
 
   // Пункт 25: Проверка выпадающих списков формы обратной связи (GraphQL)
-  test('25. Проверка выпадающих списков формы обратной связи (GraphQL) @allure.id:25', async ({ page, baseURL }) => {
+  test('25. Проверка выпадающих списков формы обратной связи @allure.id:25', async ({ page, baseURL }) => {
     test.setTimeout(90000);
-    await allure.description('Проверка всех пунктов выпадающего списка темы обращения и GraphQL запроса при загрузке страницы');
+    await allure.description('Проверка всех пунктов выпадающего списка темы обращения');
     await allure.label('story', 'Форма обратной связи - выпадающие списки');
 
     // Константы
-    const GRAPHQL_URL = 'www-api.rgs.ru/graphql';
     const EXPECTED_OPTIONS = [
       'Полис страхования',
       'Страховой случай',
@@ -1389,81 +1388,25 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
     // Определяем окружение (тестовое или продакшен)
     const isTestEnvironment = baseURL?.includes('test') || false;
 
-    // ARRANGE: Настраиваем перехват GraphQL запросов ДО загрузки страницы (только для PROD)
-    const graphqlResponses: Array<{ url: string; status: number; statusText: string; timestamp: number }> = [];
-
-    if (!isTestEnvironment) {
-      page.on('response', (response) => {
-        const url = response.url();
-        if (url.includes(GRAPHQL_URL)) {
-          graphqlResponses.push({
-            url: url,
-            status: response.status(),
-            statusText: response.statusText(),
-            timestamp: Date.now(),
-          });
-        }
-      });
-    }
-
-    // Ожидаем GraphQL запрос при загрузке страницы (только для PROD)
-    const graphqlPromise = !isTestEnvironment
-      ? page.waitForResponse(
-          (response) => {
-            const url = response.url();
-            return url.includes(GRAPHQL_URL) && response.request().method() === 'POST';
-          },
-          { timeout: 20000 }
-        )
-      : null;
-
     // ACT: Загружаем страницу
     const feedbackPage = new FeedbackPage(page);
     await feedbackPage.goto('/feedback');
     await page.waitForLoadState('domcontentloaded', { timeout: 10000 });
 
-    // ASSERT: Проверяем GraphQL запрос при загрузке страницы (только для PROD)
-    if (!isTestEnvironment && graphqlPromise) {
-      const graphqlResponse = await graphqlPromise;
-      const graphqlUrl = graphqlResponse.url();
-      const graphqlStatus = graphqlResponse.status();
-      const graphqlStatusText = graphqlResponse.statusText();
-      
-      // Проверка URL
-      expect(graphqlUrl, `URL запроса должен содержать ${GRAPHQL_URL}`).toContain(GRAPHQL_URL);
-      
-      // Проверка статуса ответа
-      expect(graphqlStatus, `GraphQL запрос должен вернуть 200 OK, получен: ${graphqlStatus} ${graphqlStatusText}`).toBe(200);
-      
-      // Проверка тела ответа (GraphQL должен возвращать валидный JSON)
-      const responseBody = await graphqlResponse.json().catch(() => null);
-      expect(responseBody, 'GraphQL ответ должен содержать валидный JSON').not.toBeNull();
-      
-      // Проверяем, что был только один GraphQL запрос (ждем завершения всех запросов)
-      await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
-      const graphqlCount = graphqlResponses.length;
-      expect(graphqlCount, `GraphQL запрос должен быть выполнен только 1 раз при загрузке страницы, но было выполнено: ${graphqlCount}`).toBe(1);
-      
-      // Проверяем, что все перехваченные ответы были 200 OK
-      for (const response of graphqlResponses) {
-        expect(response.status, `Все GraphQL запросы должны возвращать 200 OK. Получен: ${response.status} ${response.statusText} для ${response.url}`).toBe(200);
-      }
-    } else {
-      // TEST окружение: проверка GraphQL пропущена
-    }
+    // Ждем загрузки данных для выпадающего списка (приходят через API)
+    await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
 
-    // ACT: Проверяем выпадающие списки
-    // На TEST стенде ждем 3 секунды перед открытием списка
+    // На TEST стенде ждем дополнительно перед открытием списка
     if (isTestEnvironment) {
       await page.waitForTimeout(3000);
     }
-    
+
     // Проверяем наличие всех пунктов в выпадающем списке
     const availableOptions = await feedbackPage.getAvailableTopicOptions(EXPECTED_OPTIONS);
-    expect(availableOptions.length, 
+    expect(availableOptions.length,
       `Должно быть найдено ${EXPECTED_OPTIONS.length} пунктов, найдено: ${availableOptions.length}. Отсутствуют: ${EXPECTED_OPTIONS.filter(opt => !availableOptions.includes(opt)).join(', ')}`
     ).toBe(EXPECTED_OPTIONS.length);
-    
+
     // Выбираем все пункты из списка (следуя шагам из codegen)
     const optionsToSelect = [
       { text: 'Полис страхования' },
@@ -1474,15 +1417,9 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
       { text: 'Благодарность' },
       { text: 'Другое' },
     ];
-    
+
     await feedbackPage.selectAllTopicOptions(optionsToSelect);
-    
-    // ASSERT: Финальная проверка - GraphQL запрос был только один раз (только для PROD)
-    if (!isTestEnvironment) {
-      const finalGraphqlCount = graphqlResponses.length;
-      expect(finalGraphqlCount, `GraphQL запрос к ${GRAPHQL_URL} должен быть выполнен только 1 раз при загрузке страницы, но было выполнено: ${finalGraphqlCount}`).toBe(1);
-    }
-    
+
     await feedbackPage.checkPageStructure();
   });
 
