@@ -50,13 +50,16 @@ export class OsagoReviewsPage {
    * Скроллит страницу до секции с отзывами
    */
   async scrollToReviewsSection(): Promise<void> {
-    // Ждем, пока заголовок секции станет видимым
-    await this.reviewsHeading.waitFor({ state: 'visible', timeout: this.TIMEOUT });
-    // Скроллим к заголовку
-    await this.reviewsHeading.scrollIntoViewIfNeeded();
-    // Даем странице время на стабилизацию после скролла
-    await this.page.waitForTimeout(500);
-    // Проверяем, что заголовок действительно виден
+    // Ждём полной загрузки страницы, чтобы SPA завершил ре-рендеры
+    await this.page.waitForLoadState('load');
+    // Скроллим к заголовку через JavaScript — это не зависит от attached state локатора
+    await this.page.evaluate((title) => {
+      const heading = Array.from(document.querySelectorAll('h2')).find(h =>
+        h.textContent?.includes(title)
+      );
+      heading?.scrollIntoView({ behavior: 'instant', block: 'center' });
+    }, OSAGO_REVIEWS_CONSTANTS.SECTION_TITLE);
+    // Проверяем, что заголовок виден (Playwright автоматически ждёт re-attach)
     await expect(this.reviewsHeading).toBeVisible({ timeout: this.TIMEOUT });
   }
 
