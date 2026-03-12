@@ -3,9 +3,9 @@
  */
 
 export const SERVICES = {
-  VIRULENCE: 'Исследование клеща на вирулентность',
+  VIRULENCE: 'Исследование клеща',
   TICK_REMOVAL: 'Удаление клеща',
-  BLOOD_TEST: 'Исследование крови методом ИФА',
+  BLOOD_TEST: 'Исследование крови',
   TRAUMATOLOGIST: 'Травматолог',
   INFECTIONIST: 'Инфекционист',
   EMERGENCY_IMMUNIZATION: 'Экстренная иммунизация',

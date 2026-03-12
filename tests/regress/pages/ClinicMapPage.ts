@@ -139,8 +139,9 @@ export class ClinicMapPage {
    * Проверяет наличие услуги в карточке клиники
    */
   async expectServiceInCard(serviceName: string): Promise<void> {
-    // Ищем услугу после открытия детальной панели
-    const serviceText = this.page.getByText(serviceName);
+    // Ищем услугу внутри детальной панели (не по всей странице, чтобы избежать ложных совпадений с FAQ)
+    const detailPanel = this.page.locator('.backward-block').locator('..');
+    const serviceText = detailPanel.getByText(serviceName, { exact: true });
     await expect(serviceText).toBeVisible({ timeout: this.DEFAULT_TIMEOUT });
   }
 
