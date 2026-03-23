@@ -44,10 +44,3 @@ export const CAROUSEL_CARDS: CarouselCard[] = [
   },
 ];
 
-/**
- * Селекторы для элементов карусели
- */
-export const CAROUSEL_SELECTORS = {
-  CARD_CONTAINER: 'generic[ref^=e]', // generic контейнер с карточками
-  CARD_LINK: 'a[href]', // Ссылка карточки
-} as const;

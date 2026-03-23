@@ -40,7 +40,6 @@ rgs-autotests/
 │   │   │   ├── ProductPage.ts
 │   │   │   └── ...
 │   │   └── fixtures/
-│   │       ├── custom-fixtures.ts
 │   │       └── test-data.ts
 │   │
 │   ├── regress/                        # REGRESS-тесты
@@ -53,9 +52,7 @@ rgs-autotests/
 │   │   ├── fixtures/
 │   │   │   └── custom-test.ts          # NetworkMonitor, custom matchers
 │   │   ├── constants/                  # Константы
-│   │   ├── types/                      # TypeScript types
-│   │   ├── utils/                      # Утилиты
-│   │   └── helpers/                    # Helpers
+│   │   └── types/                      # TypeScript types
 │   │
 │   ├── api/                            # API-тесты
 │   │   ├── email-verification-api.spec.ts
@@ -64,7 +61,6 @@ rgs-autotests/
 │   │
 │   └── seed.spec.ts                    # Seed-тест
 │
-├── scripts/                            # Утилиты (из SMOKE.RGS)
 ├── docs/                               # Документация
 ├── playwright.config.ts                # Единый конфиг с 9 projects
 ├── playwright.api.config.ts            # Отдельный для API

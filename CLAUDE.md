@@ -165,15 +165,13 @@ test('Test name @allure.id:123', async ({ page }) => {
 ### Test Data Management
 
 **SMOKE** (`tests/smoke/fixtures/`):
-- `custom-fixtures.ts`: Performance metrics fixture
 - `test-data.ts`: Test data generators
 
 **REGRESS** (`tests/regress/`):
 - `fixtures/custom-test.ts`: NetworkMonitor, custom matchers
 - `fixtures/test-data.ts`: Comprehensive test data (users, regions, phones, emails)
 - `constants/`: Organized by feature (main, carousel, clinic-map, osago-reviews)
-- `types/`: TypeScript type definitions
-- `utils/`: Helper functions (generateTestEmail, retryAction, waitForElementStable)
+- `types/`: TypeScript type definitions (UserData, Region, FeedbackFormData, PhoneType, NetworkError)
 
 ## Key Patterns
 
@@ -239,10 +237,8 @@ tests/
 │   │   ├── BasePage.ts          # Smart locator healing
 │   │   ├── MainPage.ts
 │   │   └── ...
-│   ├── fixtures/
-│   │   ├── custom-fixtures.ts
-│   │   └── test-data.ts
-│   └── helpers.ts
+│   └── fixtures/
+│       └── test-data.ts
 │
 ├── regress/                      # REGRESS tests
 │   ├── *.spec.ts                # 15 UI test files
@@ -254,9 +250,7 @@ tests/
 │   │   ├── custom-test.ts       # NetworkMonitor, matchers
 │   │   └── test-data.ts
 │   ├── constants/               # Feature-based constants
-│   ├── types/                   # TypeScript types
-│   ├── utils/                   # Test helpers
-│   └── helpers/                 # Helper functions
+│   └── types/                   # TypeScript types
 │
 ├── api/                          # API tests
 │   ├── email-verification-api.spec.ts
@@ -307,16 +301,6 @@ Email verification tests handle Smart CAPTCHA automatically:
 4. If no captcha → verify API call and code input field
 
 ## Maintenance
-
-### Locator Health Check
-
-The project includes scripts to verify locator health:
-```bash
-node scripts/update-locators.js      # Check current locators
-node scripts/analyze-page-structure.js  # Analyze site structure
-```
-
-Run these periodically (monthly) or after site redesigns.
 
 ### Test Documentation
 
