@@ -5,6 +5,7 @@ import { SupportPage } from '../pages/SupportPage';
 import { ChatbotPage } from '../pages/ChatbotPage';
 import { MainCarouselPage } from '../pages/MainCarouselPage';
 import { OsagoReviewsPage } from '../pages/OsagoReviewsPage';
+import { KaskoSparePartsCostPage } from '../pages/KaskoSparePartsCostPage';
 import { NetworkError } from '../types';
 
 // ============ Custom Fixtures ============
@@ -25,6 +26,8 @@ type CustomFixtures = {
   carouselPage: MainCarouselPage;
   /** Page Object для ОСАГО отзывов */
   osagoReviewsPage: OsagoReviewsPage;
+  /** Page Object для блока стоимости запчастей КАСКО */
+  kaskoSparePartsCostPage: KaskoSparePartsCostPage;
   /** Монитор сетевых ошибок */
   networkMonitor: NetworkMonitor;
 };
@@ -127,6 +130,11 @@ export const test = base.extend<CustomFixtures>({
   osagoReviewsPage: async ({ page }, use) => {
     const osagoReviewsPage = new OsagoReviewsPage(page);
     await use(osagoReviewsPage);
+  },
+
+  kaskoSparePartsCostPage: async ({ page }, use) => {
+    const kaskoSparePartsCostPage = new KaskoSparePartsCostPage(page);
+    await use(kaskoSparePartsCostPage);
   },
 
   // Network Monitor
