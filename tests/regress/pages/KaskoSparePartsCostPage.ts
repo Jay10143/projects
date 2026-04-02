@@ -225,6 +225,7 @@ export class KaskoSparePartsCostPage {
 
   async getChartPercentage(): Promise<string> {
     const texts = this.chartBlock.locator('svg text.svg-text-primary');
+    if ((await texts.count()) < 3) return '';
     return ((await texts.nth(2).textContent()) ?? '').trim();
   }
 

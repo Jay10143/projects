@@ -18,8 +18,6 @@ export interface PartPriceData {
   brand: string;
   model: string;
   partName: string;
-  startPrice: string;
-  endPrice: string;
 }
 
 /**
@@ -51,32 +49,13 @@ export const GEELY_MODELS = ['Atlas / Atlas Pro', 'Monjaro', 'Coolray'];
 /**
  * Данные цен для проверки корректности (CS-T2324)
  *
- * Примечание: проверяем только наличие цифр и формат.
- * Конкретные значения могут обновляться на сайте, поэтому
- * используем диапазонную проверку вместо точного совпадения.
+ * Примечание: проверяем только формат цены и факт загрузки данных.
+ * Конкретные значения не фиксируются — контент регулярно обновляется.
  */
 export const PRICE_CHECK_DATA: PartPriceData[] = [
-  {
-    brand: 'BMW',
-    model: '3er',
-    partName: 'Бампер передний',
-    startPrice: '64',
-    endPrice: '68',
-  },
-  {
-    brand: 'Changan',
-    model: 'UNI-K',
-    partName: 'Капот',
-    startPrice: '101',
-    endPrice: '112',
-  },
-  {
-    brand: 'Lada',
-    model: 'VESTA',
-    partName: 'Фара передняя правая',
-    startPrice: '29',
-    endPrice: '32',
-  },
+  { brand: 'BMW', model: '3er', partName: 'Бампер передний' },
+  { brand: 'Changan', model: 'UNI-K', partName: 'Капот' },
+  { brand: 'Lada', model: 'VESTA', partName: 'Фара передняя правая' },
 ];
 
 /**
