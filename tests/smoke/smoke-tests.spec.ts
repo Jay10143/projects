@@ -1079,8 +1079,6 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
     expect(h1Text?.toLowerCase(), 'H1 должен содержать "калькулятор осаго"').toContain('калькулятор осаго');
 
     // Проверка табов FAQ (есть на обоих стендах)
-    // Ожидаем появления первого таба: секция FAQ расположена ниже экрана и может подгружаться асинхронно
-    await page.locator('button:has-text("Полезная информация")').first().waitFor({ state: 'attached', timeout: 15000 });
     const faqTabs = page.locator('button:has-text("Полезная информация"), button:has-text("Полезные документы")');
     expect(await faqTabs.count(), 'Табы FAQ должны присутствовать').toBeGreaterThanOrEqual(2);
 
@@ -1097,14 +1095,8 @@ test.describe.parallel('SMOKE тестирование РГС', () => {
     if (isProd) {
       // === ПРОВЕРКИ ТОЛЬКО ДЛЯ PROD ===
 
-      // Секция калькулятора (#calc) всегда присутствует на странице.
-      // Сам iframe (partner.rgs.ru) рендерится через doIframe() onload и может оставаться скрытым
-      // при медленном или недоступном внешнем сервере — поэтому проверяем контейнер секции,
-      // а не видимость iframe напрямую.
-      const calcSection = page.locator('section#calc');
-      await expect(calcSection, 'Секция калькулятора ОСАГО (#calc) должна быть на странице').toBeVisible({ timeout: 15000 });
-      const calculatorIframe = page.locator('iframe[src*="partner.rgs.ru"]');
-      await expect(calculatorIframe, 'Калькулятор ОСАГО (iframe) должен присутствовать в DOM').toHaveCount(1, { timeout: 5000 });
+      const calculatorIframe = page.locator('iframe').first();
+      await expect(calculatorIframe, 'Калькулятор ОСАГО (iframe) должен быть на странице').toBeVisible({ timeout: 15000 });
 
       const priceText = page.locator('text=/от\\s+\\d/i').first();
       await expect(priceText, 'Цена полиса должна быть видимой на PROD').toBeVisible({ timeout: 5000 });
